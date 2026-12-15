@@ -121,11 +121,7 @@ function draw(){ctx.clearRect(0,0,W,H);
   const sw=W/scale,sh=H/scale,sx=(backgroundImage.naturalWidth-sw)/2,sy=(backgroundImage.naturalHeight-sh)/2;
   ctx.drawImage(backgroundImage,sx,sy,sw,sh,0,0,W,H);
  }else{ctx.fillStyle='#304e42';ctx.fillRect(0,0,W,H)}
- // path shadow and road
- ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#263a35';ctx.lineWidth=66;ctx.stroke();ctx.strokeStyle='#b59b70';ctx.lineWidth=57;ctx.stroke();ctx.strokeStyle='#c9b48a';ctx.lineWidth=49;ctx.stroke();
- ctx.setLineDash([8,13]);ctx.strokeStyle='#e7d4a9aa';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
- // stones and bushes
- for(let i=0;i<28;i++){const x=(i*83+31)%370+10,y=(i*137+42)%620+15;if(!pointOnPath(x,y)){ctx.fillStyle=i%2?'#1e4435':'#6e8752';ctx.beginPath();ctx.arc(x,y,4+(i%3)*2,0,Math.PI*2);ctx.fill()}}
+ // Yol çizimi geçici olarak kaldırıldı; yeni rota Yol Editörü ile belirlenecek.
  // base and entrance
  rounded(148,12,94,58,13,'#243b4b');ctx.fillStyle='#d7c08b';ctx.font='28px serif';ctx.textAlign='center';ctx.fillText('🏰',195,51);
  rounded(147,610,96,35,10,'#263e4c');ctx.font='12px system-ui';ctx.fillStyle='#f2d58f';ctx.fillText('DÜŞMAN GİRİŞİ',195,632);
