@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101b2b"><title>Kule Savunma - Yol Editörü</title>
+<style>
+:root{color-scheme:dark;--bg:#101b2b;--panel:#18283b;--gold:#ffd36a;--muted:#9eb2c6}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f5f7fa;font-family:system-ui,sans-serif}
+body{padding:14px;display:flex;justify-content:center}.app{width:100%;max-width:760px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:19px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:3px}
+.panel{background:var(--panel);border:1px solid #ffffff18;border-radius:15px;padding:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button,.filebtn{border:0;border-radius:10px;padding:10px 13px;background:#2a4057;color:white;font-weight:700;font-size:12px}.tools .primary{background:linear-gradient(135deg,#f5d477,#d89c3d);color:#263246}
+.stage{display:flex;justify-content:center;align-items:center;background:#0a1421;border-radius:12px;padding:8px;min-height:220px}
+canvas{display:block;width:min(100%,390px);height:auto;aspect-ratio:390/650;max-height:68vh;object-fit:contain;touch-action:none;border-radius:7px}
+.help{font-size:12px;line-height:1.5;color:#c4d1dd}.status{font-size:11px;color:var(--gold);margin-top:8px}
+textarea{width:100%;min-height:125px;resize:vertical;background:#0c1725;color:#bfe8d7;border:1px solid #ffffff22;border-radius:10px;padding:10px;font:11px/1.5 ui-monospace,monospace}
+input[type=file]{display:none}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row label{font-size:11px;color:var(--muted)}
+</style></head><body><main class="app">
+<header><div><h1>🛤️ YOL EDİTÖRÜ</h1><div class="sub">KULE SAVUNMA · ROTA ÇİZİM ARACI</div></div><div class="sub">390 × 650 koordinat</div></header>
+<section class="panel"><div class="help"><b>Nasıl kullanılır?</b><br>Arka planın üzerine başlangıç noktasından bitişe doğru dokunarak rota noktaları ekle. Noktaları sonradan sürükleyerek düzeltebilirsin. Program noktaların arasından keskin köşeler yerine yumuşak, kıvrımlı bir eğri geçirir. Düşmanlar bu eğriyi takip edecek şekilde rota verisi oluşturulur.</div></section>
+<section class="panel">
+<div class="tools"><button class="primary" id="undo">↶ Geri al</button><button id="clear">Temizle</button><button id="toggle">Noktaları gizle</button><button id="copy">Rotayı kopyala</button><button id="download">JSON indir</button><label class="filebtn" for="bgfile">Arka plan seç</label><input id="bgfile" type="file" accept="image/*"></div>
+<div class="stage"><canvas id="map" width="390" height="650"></canvas></div>
+<div class="status" id="status">Henüz rota çizilmedi · Haritaya dokunarak ilk noktayı ekle.</div>
+</section>
+<section class="panel"><div class="help"><b>Oluşan rota verisi</b><br>Rota, oyundaki 390 × 650 harita koordinatlarına göre dışa aktarılır. Bu metni buraya yapıştırabilir veya JSON dosyasını bana gönderebilirsin.</div><textarea id="output" spellcheck="false" placeholder="Rota çizdikçe koordinatlar burada oluşacak..."></textarea></section>
+</main>
+<script>
+(()=> {
+const W=390,H=650,c=document.getElementById('map'),ctx=c.getContext('2d'),out=document.getElementById('output'),status=document.getElementById('status');
+const bg=new Image();bg.src='./arkaplan.jpeg';let customBg=null,points=[],showPoints=true,drag=-1;
+function drawBg(){const img=customBg||bg;if(img.complete&&img.naturalWidth){const s=Math.max(W/img.naturalWidth,H/img.naturalHeight),sw=W/s,sh=H/s;ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,0,0,W,H)}else{ctx.fillStyle='#294337';ctx.fillRect(0,0,W,H)}}
+function curve(){if(points.length<2)return [];const result=[];for(let i=0;i<points.length-1;i++){const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];const d=Math.hypot(p2.x-p1.x,p2.y-p1.y),steps=Math.max(12,Math.ceil(d/3));for(let j=0;j<steps;j++){const t=j/steps,t2=t*t,t3=t2*t;const x=.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3);const y=.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3);result.push({x:+x.toFixed(2),y:+y.toFixed(2)})}}result.push({...points[points.length-1]});return result}
+function render(){ctx.clearRect(0,0,W,H);drawBg();const sampled=curve();if(sampled.length){ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();sampled.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#17251ddd';ctx.lineWidth=53;ctx.stroke();ctx.strokeStyle='#e4c68d';ctx.lineWidth=45;ctx.stroke();ctx.strokeStyle='#f6e0b5';ctx.lineWidth=2;ctx.setLineDash([7,10]);ctx.stroke();ctx.setLineDash([])}
+if(showPoints)points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y, i===0||i===points.length-1?9:7,0,Math.PI*2);ctx.fillStyle=i===0?'#55e39b':i===points.length-1?'#ff7777':'#ffd36a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#172235';ctx.stroke();ctx.fillStyle='#172235';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,p.x,p.y)});updateOutput(sampled)}
+function updateOutput(sampled){const data={canvas:{width:W,height:H},curve:"catmull-rom",points:points.map(p=>({x:+p.x.toFixed(1),y:+p.y.toFixed(1)})),path:sampled};out.value=points.length?JSON.stringify(data,null,2):'';status.textContent=points.length?points.length+' kontrol noktası · '+sampled.length+' yumuşak rota noktası · Başlangıç yeşil, bitiş kırmızı':'Henüz rota çizilmedi · Haritaya dokunarak ilk noktayı ekle.'}
+function pos(e){const r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(W,(e.clientX-r.left)/r.width*W)),y:Math.max(0,Math.min(H,(e.clientY-r.top)/r.height*H))}}
+function nearest(p){let k=-1,best=18;points.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;k=i}});return k}
+c.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);drag=nearest(p);if(drag<0){points.push({x:+p.x.toFixed(1),y:+p.y.toFixed(1)});drag=points.length-1}c.setPointerCapture(e.pointerId);render()});
+c.addEventListener('pointermove',e=>{if(drag<0)return;const p=pos(e);points[drag]={x:+p.x.toFixed(1),y:+p.y.toFixed(1)};render()});
+c.addEventListener('pointerup',()=>drag=-1);c.addEventListener('pointercancel',()=>drag=-1);
+document.getElementById('undo').onclick=()=>{points.pop();render()};document.getElementById('clear').onclick=()=>{points=[];render()};
+document.getElementById('toggle').onclick=e=>{showPoints=!showPoints;e.target.textContent=showPoints?'Noktaları gizle':'Noktaları göster';render()};
+document.getElementById('copy').onclick=async()=>{if(!points.length)return;try{await navigator.clipboard.writeText(out.value);status.textContent='Rota verisi panoya kopyalandı.'}catch{out.select();document.execCommand('copy');status.textContent='Rota verisini seçip kopyalayabilirsin.'}};
+document.getElementById('download').onclick=()=>{if(!points.length)return;const blob=new Blob([out.value],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dusman-rotasi.json';a.click();URL.revokeObjectURL(url)};
+document.getElementById('bgfile').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{customBg=img;render();URL.revokeObjectURL(url)};img.src=url};
+bg.onload=render;render();
+})();
+</script></body></html>
