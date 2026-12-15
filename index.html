@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101b2b">
+<title>Kule Savunma</title>
+<style>
+:root{color-scheme:dark;--bg:#101b2b;--panel:#18283b;--panel2:#20354b;--gold:#ffd36a;--mint:#73e0b2;--muted:#9eb2c6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f7fa;touch-action:manipulation}
+body{height:100dvh;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(160deg,#172a40,#0d1827);padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);gap:8px}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.brand{display:flex;align-items:center;gap:9px}.crest{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f8d77c,#c58b36);display:grid;place-items:center;color:#253246;font-size:22px;box-shadow:0 4px 14px #0005}
+h1{font-size:17px;line-height:1.1;margin:0;letter-spacing:.5px}.sub{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:1.2px}
+.stats{display:flex;gap:6px}.stat{min-width:54px;padding:7px 8px;border-radius:11px;background:#22364b;text-align:center;border:1px solid #ffffff12}.stat b{display:block;font-size:15px;line-height:17px}.stat small{font-size:9px;color:#a9bfd2;letter-spacing:.7px}
+#battle{position:relative;flex:1;min-height:180px;border-radius:19px;overflow:hidden;border:1px solid #ffffff20;box-shadow:0 12px 28px #0005;background:#253d3d}
+canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-8px);padding:8px 13px;border-radius:20px;background:#101b2beF;border:1px solid #ffffff24;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#towerInfo{position:absolute;left:10px;right:10px;bottom:10px;padding:9px 11px;border-radius:13px;background:#101b2beF;border:1px solid #ffffff25;display:none;align-items:center;justify-content:space-between;font-size:11px}
+#towerInfo.show{display:flex}#towerInfo button{border:0;border-radius:9px;background:#e9b957;color:#172235;font-weight:800;padding:8px 11px}
+#bottom{flex:none;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+#message{height:18px;font-size:11px;color:#b8c8d6;text-align:center;white-space:nowrap;overflow:hidden}
+.builds{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.build{border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(160deg,#243a50,#192b3f);color:white;padding:8px 5px 7px;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;justify-content:center}
+.build.active{border:2px solid var(--gold);background:#35465a;padding:7px 4px 6px;box-shadow:0 0 0 2px #ffd36a20}
+.build .ico{font-size:24px}.build b{display:block;font-size:11px}.build small{display:block;font-size:10px;color:#f2cf7c;margin-top:2px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;cursor:pointer}
+.action{height:43px;border:0;border-radius:13px;font-size:13px;font-weight:800;letter-spacing:.3px}
+#waveBtn{background:linear-gradient(135deg,#f5d477,#d89c3d);color:#263246;box-shadow:0 4px 12px #0003}
+#pauseBtn{background:#2a4057;color:#e6eef6;border:1px solid #ffffff20}
+#hint{font-size:9px;text-align:center;color:#7f96ab;padding-bottom:2px}
+@media(min-height:800px){header{height:64px}.build{padding-top:11px;padding-bottom:10px}.action{height:48px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand"><div class="crest">♜</div><div><h1>KULE SAVUNMA</h1><div class="sub">SINIR KARAKOLU</div></div></div>
+ <div class="stats">
+  <div class="stat"><b id="gold">120</b><small>ALTIN</small></div>
+  <div class="stat"><b id="lives">❤️ 15</b><small>ÜS</small></div>
+  <div class="stat"><b id="wave">0</b><small>DALGA</small></div>
+ </div>
+</header>
+<div id="battle">
+ <canvas id="game"></canvas>
+ <div id="toast"></div>
+ <div id="towerInfo"><span id="towerText">Kule</span><button id="upgradeBtn">GÜÇLENDİR</button></div>
+</div>
+<section id="bottom">
+ <div id="message">Savunmanı kur. Düşmanların üsse ulaşmasına izin verme!</div>
+ <div class="builds">
+  <button class="build active" data-type="archer"><span class="ico">🏹</span><span><b>Okçu</b><small>50 altın</small></span></button>
+  <button class="build" data-type="cannon"><span class="ico">💣</span><span><b>Topçu</b><small>80 altın</small></span></button>
+  <button class="build" data-type="frost"><span class="ico">❄️</span><span><b>Buz</b><small>65 altın</small></span></button>
+ </div>
+ <div class="actions"><button class="action" id="waveBtn">⚔ DALGAYI BAŞLAT</button><button class="action" id="pauseBtn">Ⅱ DURAKLAT</button></div>
+ <div id="hint">Bir kule seç · Haritada boş bir alana dokun · Kuleleri yolun yakınına kur</div>
+</section>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=390,H=650;
+const path=[{x:195,y:650},{x:195,y:555},{x:82,y:555},{x:82,y:455},{x:310,y:455},{x:310,y:350},{x:112,y:350},{x:112,y:245},{x:275,y:245},{x:275,y:125},{x:195,y:125},{x:195,y:54}];
+const types={archer:{name:'Okçu',cost:50,range:132,rate:.72,damage:17,color:'#e9bd62',emoji:'🏹'},cannon:{name:'Topçu',cost:80,range:112,rate:1.55,damage:39,color:'#e58c68',emoji:'💣'},frost:{name:'Buz',cost:65,range:118,rate:1.05,damage:8,color:'#76d9ed',emoji:'❄️'}};
+let towers=[],enemies=[],shots=[],particles=[],gold=120,lives=15,wave=0,selected='archer',selectedTower=null,running=false,paused=false,spawnLeft=0,spawnClock=0,spawnGap=.9,gameOver=false,last=0,toastTimer=0;
+const $=id=>document.getElementById(id);
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function ui(){$('gold').textContent=gold;$('lives').textContent='❤️ '+lives;$('wave').textContent=wave}
+function say(s){$('message').textContent=s}
+function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1500)}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function pointOnPath(x,y){for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy))),px=a.x+t*dx,py=a.y+t*dy;if(Math.hypot(x-px,y-py)<39)return true}return false}
+function startWave(){if(gameOver){reset();return}if(running){toast('Dalga zaten sürüyor');return}wave++;running=true;spawnLeft=7+wave*2;spawnClock=.25;spawnGap=Math.max(.42,.92-wave*.025);$('waveBtn').textContent='DALGA '+wave+' SÜRÜYOR';say(''+wave+'. dalga geliyor! Savunma hattını koru.');ui()}
+function reset(){towers=[];enemies=[];shots=[];particles=[];gold=120;lives=15;wave=0;running=false;paused=false;gameOver=false;selectedTower=null;$('towerInfo').classList.remove('show');$('waveBtn').textContent='⚔ DALGAYI BAŞLAT';$('pauseBtn').textContent='Ⅱ DURAKLAT';say('Savunmanı kur. Düşmanların üsse ulaşmasına izin verme!');ui()}
+function addEnemy(){const hp=48+wave*15,fast=wave>=3&&Math.random()<.25;enemies.push({x:path[0].x,y:path[0].y,seg:0,progress:0,hp:fast?hp*.72:hp,max:fast?hp*.72:hp,speed:fast?74:52+wave*1.7,slow:0,dead:false,fast})}
+function buildAt(x,y){if(!selected)return;if(pointOnPath(x,y)){toast('Yolun üzerine kule kurulamaz');return}if(towers.some(t=>dist(t,{x,y})<39)){toast('Burada başka bir kule var');return}const type=types[selected];if(gold<type.cost){toast('Yeterli altının yok');return}gold-=type.cost;const t={x,y,type:selected,level:1,cool:.2};towers.push(t);selectedTower=t;showTower(t);ui();toast(type.name+' kulesi kuruldu')}
+function showTower(t){selectedTower=t;$('towerInfo').classList.add('show');const d=types[t.type];$('towerText').textContent=d.name+' · Seviye '+t.level;$('upgradeBtn').textContent='GÜÇLENDİR · '+(35+t.level*25)+' 🪙'}
+function upgrade(){const t=selectedTower;if(!t)return;const cost=35+t.level*25;if(gold<cost){toast('Yeterli altın yok');return}gold-=cost;t.level++;showTower(t);ui();toast('Kule güçlendirildi!')}
+$('upgradeBtn').addEventListener('click',upgrade);
+document.querySelectorAll('.build').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.type;selectedTower=null;$('towerInfo').classList.remove('show');document.querySelectorAll('.build').forEach(x=>x.classList.toggle('active',x===b));say(types[selected].name+' kulesi seçildi. Kurmak için haritaya dokun.')}))
+canvas.addEventListener('pointerdown',e=>{if(paused||gameOver)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let hit=null;for(let i=towers.length-1;i>=0;i--)if(dist(towers[i],{x,y})<24){hit=towers[i];break}if(hit){showTower(hit);return}selectedTower=null;$('towerInfo').classList.remove('show');buildAt(x,y)});
+$('waveBtn').addEventListener('click',startWave);
+$('pauseBtn').addEventListener('click',()=>{if(gameOver)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ DEVAM ET':'Ⅱ DURAKLAT';toast(paused?'Oyun duraklatıldı':'Devam ediyor')});
+function burst(x,y,color,n=7){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=25+Math.random()*80;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45,max:.45,color})}}
+function update(dt){if(paused||gameOver)return;
+ if(running&&spawnLeft>0){spawnClock-=dt;if(spawnClock<=0){addEnemy();spawnLeft--;spawnClock=spawnGap}}
+ for(const e of enemies){if(e.hp<=0)continue;if(e.slow>0)e.slow-=dt;let speed=e.speed*(e.slow>0?.52:1),move=speed*dt;while(move>0&&e.seg<path.length-1){const target=path[e.seg+1],dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);if(d<=move){e.x=target.x;e.y=target.y;move-=d;e.seg++}else{e.x+=dx/d*move;e.y+=dy/d*move;move=0}}if(e.seg>=path.length-1){e.hp=0;lives--;burst(e.x,e.y,'#f06f68',10);ui();if(lives<=0){gameOver=true;running=false;say('Üssün düştü! Yeniden başlamak için butona dokun.');$('waveBtn').textContent='↻ YENİDEN BAŞLA'}}}
+ for(const t of towers){const d=types[t.type];t.cool-=dt;if(t.cool>0)continue;let target=null,best=-1;for(const e of enemies){if(e.hp<=0)continue;const dd=dist(t,e);if(dd<d.range&&e.seg*1000+(650-e.y)>best){best=e.seg*1000+(650-e.y);target=e}}if(target){t.cool=d.rate;shots.push({x:t.x,y:t.y,target,damage:d.damage*(1+(t.level-1)*.42),type:t.type,speed:t.type==='cannon'?245:330})}}
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i],e=s.target;if(e.hp<=0){shots.splice(i,1);continue}const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){e.hp-=s.damage;if(s.type==='frost')e.slow=1.5;if(e.hp<=0){gold+=10+Math.floor(wave/2);burst(e.x,e.y,s.type==='frost'?'#8deaff':'#ffd27a',8);ui()}else burst(e.x,e.y,types[s.type].color,2);shots.splice(i,1)}else{s.x+=dx/d*step;s.y+=dy/d*step}}
+ enemies=enemies.filter(e=>e.hp>0);
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;if(p.life<=0)particles.splice(i,1)}
+ if(running&&spawnLeft===0&&enemies.length===0){running=false;gold+=18;ui();$('waveBtn').textContent='⚔ SONRAKİ DALGA';say(wave+'. dalga temizlendi! +18 altın. Savunmanı güçlendir.')}
+}
+function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){ctx.clearRect(0,0,W,H);
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#52745b');bg.addColorStop(1,'#304e42');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ for(let y=12;y<H;y+=34)for(let x=10;x<W;x+=34){ctx.fillStyle=((x+y)%3)?'#ffffff08':'#0c251b12';ctx.beginPath();ctx.arc(x+((y/34|0)%2)*12,y,1.4,0,Math.PI*2);ctx.fill()}
+ // path shadow and road
+ ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#263a35';ctx.lineWidth=66;ctx.stroke();ctx.strokeStyle='#b59b70';ctx.lineWidth=57;ctx.stroke();ctx.strokeStyle='#c9b48a';ctx.lineWidth=49;ctx.stroke();
+ ctx.setLineDash([8,13]);ctx.strokeStyle='#e7d4a9aa';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+ // stones and bushes
+ for(let i=0;i<28;i++){const x=(i*83+31)%370+10,y=(i*137+42)%620+15;if(!pointOnPath(x,y)){ctx.fillStyle=i%2?'#1e4435':'#6e8752';ctx.beginPath();ctx.arc(x,y,4+(i%3)*2,0,Math.PI*2);ctx.fill()}}
+ // base and entrance
+ rounded(148,12,94,58,13,'#243b4b');ctx.fillStyle='#d7c08b';ctx.font='28px serif';ctx.textAlign='center';ctx.fillText('🏰',195,51);
+ rounded(147,610,96,35,10,'#263e4c');ctx.font='12px system-ui';ctx.fillStyle='#f2d58f';ctx.fillText('DÜŞMAN GİRİŞİ',195,632);
+ // towers
+ for(const t of towers){const d=types[t.type];ctx.beginPath();ctx.arc(t.x,t.y,d.range,0,Math.PI*2);ctx.fillStyle=d.color+'12';ctx.fill();ctx.strokeStyle=d.color+'55';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(t.x,t.y,19,0,Math.PI*2);ctx.fill();ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(t.x,t.y,15,0,Math.PI*2);ctx.fill();ctx.font='19px system-ui';ctx.textAlign='center';ctx.fillText(d.emoji,t.x,t.y+7);ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.fillText(''+t.level,t.x+13,t.y-13);if(t===selectedTower){ctx.strokeStyle='#ffe18a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,23,0,Math.PI*2);ctx.stroke()}}
+ // enemies
+ for(const e of enemies){ctx.fillStyle=e.fast?'#b45c45':'#8e4942';ctx.beginPath();ctx.arc(e.x,e.y, e.fast?12:14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0b5a0';ctx.beginPath();ctx.arc(e.x-4,e.y-3,3,0,Math.PI*2);ctx.arc(e.x+4,e.y-3,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17232b';ctx.fillRect(e.x-15,e.y-23,30,4);ctx.fillStyle='#e96f65';ctx.fillRect(e.x-15,e.y-23,30*Math.max(0,e.hp/e.max),4);if(e.slow>0){ctx.strokeStyle='#8deaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,18,0,Math.PI*2);ctx.stroke()}}
+ for(const s of shots){ctx.fillStyle=types[s.type].color;ctx.beginPath();ctx.arc(s.x,s.y,s.type==='cannon'?5:3.5,0,Math.PI*2);ctx.fill()}
+ for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ if(paused||gameOver){ctx.fillStyle='#0b1725aa';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 27px system-ui';ctx.fillText(gameOver?'ÜS DÜŞTÜ':'DURAKLATILDI',195,305);ctx.font='14px system-ui';ctx.fillStyle='#d2dfeb';ctx.fillText(gameOver?'Yeniden başlamak için butona dokun':'Devam etmek için DEVAM ET',195,334)}
+}
+function frame(t){const dt=Math.min(.035,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
+ui();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
