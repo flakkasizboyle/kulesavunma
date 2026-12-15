@@ -65,6 +65,7 @@ button{font:inherit;cursor:pointer}
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const backgroundImage=new Image();backgroundImage.src='./arkaplan.jpeg';
 const W=390,H=650;
 // Okçu kulesi: 6 karelik spritesheet. Gri arka plan oyun içinde şeffaflaştırılır.
 const archerSheet=new Image();
@@ -115,8 +116,11 @@ function update(dt){if(paused||gameOver)return;
 }
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function draw(){ctx.clearRect(0,0,W,H);
- const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#52745b');bg.addColorStop(1,'#304e42');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- for(let y=12;y<H;y+=34)for(let x=10;x<W;x+=34){ctx.fillStyle=((x+y)%3)?'#ffffff08':'#0c251b12';ctx.beginPath();ctx.arc(x+((y/34|0)%2)*12,y,1.4,0,Math.PI*2);ctx.fill()}
+ if(backgroundImage.complete&&backgroundImage.naturalWidth){
+  const scale=Math.max(W/backgroundImage.naturalWidth,H/backgroundImage.naturalHeight);
+  const sw=W/scale,sh=H/scale,sx=(backgroundImage.naturalWidth-sw)/2,sy=(backgroundImage.naturalHeight-sh)/2;
+  ctx.drawImage(backgroundImage,sx,sy,sw,sh,0,0,W,H);
+ }else{ctx.fillStyle='#304e42';ctx.fillRect(0,0,W,H)}
  // path shadow and road
  ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#263a35';ctx.lineWidth=66;ctx.stroke();ctx.strokeStyle='#b59b70';ctx.lineWidth=57;ctx.stroke();ctx.strokeStyle='#c9b48a';ctx.lineWidth=49;ctx.stroke();
  ctx.setLineDash([8,13]);ctx.strokeStyle='#e7d4a9aa';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
