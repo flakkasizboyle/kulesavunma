@@ -82,7 +82,29 @@ archerSheet.onload=()=>{
  cx.putImageData(pixels,0,0);archerFramesCanvas=c;
 };
 archerSheet.src='./Gemini_Generated_Image_3j8d0z3j8d0z3j8d.png';
-const path=[{x:195,y:650},{x:195,y:555},{x:82,y:555},{x:82,y:455},{x:310,y:455},{x:310,y:350},{x:112,y:350},{x:112,y:245},{x:275,y:245},{x:275,y:125},{x:195,y:125},{x:195,y:54}];
+const controlPoints=[
+{x:192.3,y:648.7},{x:197.7,y:604},{x:321,y:598.7},{x:327,y:481.3},
+{x:201,y:473.3},{x:191,y:531.3},{x:69.7,y:532.7},{x:61.7,y:405.3},
+{x:163,y:400},{x:168.3,y:334},{x:323.7,y:326},{x:325.7,y:214.7},
+{x:227.7,y:206},{x:219.7,y:256.7},{x:67.7,y:260},{x:65.7,y:152},
+{x:186.3,y:159.3},{x:196.3,y:92}
+];
+// Catmull-Rom eğrisi, kontrol noktaları arasını yumuşak bir yol olarak örnekler.
+function buildSmoothPath(points,steps=12){
+ const result=[];
+ for(let i=0;i<points.length-1;i++){
+  const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
+  for(let j=0;j<steps;j++){
+   const t=j/steps,t2=t*t,t3=t2*t;
+   const x=.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3);
+   const y=.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3);
+   result.push({x,y});
+  }
+ }
+ result.push({...points[points.length-1]});
+ return result;
+}
+const path=buildSmoothPath(controlPoints,12);
 const types={archer:{name:'Okçu',cost:50,range:132,rate:.72,damage:17,color:'#e9bd62',emoji:'🏹'},cannon:{name:'Topçu',cost:80,range:112,rate:1.55,damage:39,color:'#e58c68',emoji:'💣'},frost:{name:'Buz',cost:65,range:118,rate:1.05,damage:8,color:'#76d9ed',emoji:'❄️'}};
 let towers=[],enemies=[],shots=[],particles=[],gold=120,lives=15,wave=0,selected='archer',selectedTower=null,running=false,paused=false,spawnLeft=0,spawnClock=0,spawnGap=.9,gameOver=false,last=0,toastTimer=0;
 const $=id=>document.getElementById(id);
@@ -117,14 +139,19 @@ function update(dt){if(paused||gameOver)return;
 function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function draw(){ctx.clearRect(0,0,W,H);
  if(backgroundImage.complete&&backgroundImage.naturalWidth){
-  const scale=Math.max(W/backgroundImage.naturalWidth,H/backgroundImage.naturalHeight);
-  const sw=W/scale,sh=H/scale,sx=(backgroundImage.naturalWidth-sw)/2,sy=(backgroundImage.naturalHeight-sh)/2;
-  ctx.drawImage(backgroundImage,sx,sy,sw,sh,0,0,W,H);
+  // Rota koordinatları 390x650 tuvaline göre tanımlı; arka planı aynı alana hizala.
+  ctx.drawImage(backgroundImage,0,0,W,H);
  }else{ctx.fillStyle='#304e42';ctx.fillRect(0,0,W,H)}
- // Yol çizimi geçici olarak kaldırıldı; yeni rota Yol Editörü ile belirlenecek.
- // base and entrance
+ // Düşmanların izleyeceği 24px genişliğinde Catmull-Rom yol.
+ ctx.save();ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);
+ for(let i=1;i<path.length;i++)ctx.lineTo(path[i].x,path[i].y);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle='#302b25';ctx.lineWidth=34;ctx.stroke();
+ ctx.strokeStyle='#b9a17a';ctx.lineWidth=24;ctx.stroke();
+ ctx.strokeStyle='#d8c49b';ctx.lineWidth=1.5;ctx.setLineDash([3,10]);ctx.stroke();ctx.setLineDash([]);
+ ctx.restore();
+ // Üs / düşmanların hedefi
  rounded(148,12,94,58,13,'#243b4b');ctx.fillStyle='#d7c08b';ctx.font='28px serif';ctx.textAlign='center';ctx.fillText('🏰',195,51);
- rounded(147,610,96,35,10,'#263e4c');ctx.font='12px system-ui';ctx.fillStyle='#f2d58f';ctx.fillText('DÜŞMAN GİRİŞİ',195,632);
  // towers
  for(const t of towers){const d=types[t.type];ctx.beginPath();ctx.arc(t.x,t.y,d.range,0,Math.PI*2);ctx.fillStyle=d.color+'12';ctx.fill();ctx.strokeStyle=d.color+'55';ctx.lineWidth=1;ctx.stroke();if(t.type==='archer'&&archerFramesCanvas){const fw=archerFramesCanvas.width/6,fh=270,frame=t.building?t.buildFrame:5;ctx.drawImage(archerFramesCanvas,frame*fw,185,fw,fh,t.x-29,t.y-31,58,62)}else{ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(t.x,t.y,19,0,Math.PI*2);ctx.fill();ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(t.x,t.y,15,0,Math.PI*2);ctx.fill();ctx.font='19px system-ui';ctx.textAlign='center';ctx.fillText(d.emoji,t.x,t.y+7)}ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.fillText(''+t.level,t.x+13,t.y-13);if(t===selectedTower){ctx.strokeStyle='#ffe18a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,23,0,Math.PI*2);ctx.stroke()}}
  // enemies
