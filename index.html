@@ -82,29 +82,41 @@ archerSheet.onload=()=>{
  cx.putImageData(pixels,0,0);archerFramesCanvas=c;
 };
 archerSheet.src='./Gemini_Generated_Image_3j8d0z3j8d0z3j8d.png';
-const controlPoints=[
-{x:192.3,y:648.7},{x:197.7,y:604},{x:321,y:598.7},{x:327,y:481.3},
-{x:201,y:473.3},{x:191,y:531.3},{x:69.7,y:532.7},{x:61.7,y:405.3},
-{x:163,y:400},{x:168.3,y:334},{x:323.7,y:326},{x:325.7,y:214.7},
-{x:227.7,y:206},{x:219.7,y:256.7},{x:67.7,y:260},{x:65.7,y:152},
-{x:186.3,y:159.3},{x:196.3,y:92}
-];
-// Catmull-Rom eğrisi, kontrol noktaları arasını yumuşak bir yol olarak örnekler.
-function buildSmoothPath(points,steps=12){
- const result=[];
- for(let i=0;i<points.length-1;i++){
-  const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
-  for(let j=0;j<steps;j++){
-   const t=j/steps,t2=t*t,t3=t2*t;
-   const x=.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3);
-   const y=.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3);
-   result.push({x,y});
-  }
+const mapData = {
+ path: [
+ [194.5416006771445,649.5273355391158],[196.83355532499127,587.6457669125257],[325.6397782364673,585.3538289859764],
+ [325.1814208800425,466.1744836536457],[199.1254260399766,465.71612964123545],[195.4583993228555,518.4300304938773],
+ [67.5688491577983,522.5554684023167],[61.60982582639973,398.79233114913643],[164.2881686301576,392.83339325880706],
+ [167.4968379908539,325.4512407542978],[326.0982195257535,326.8263867237776],[326.55657688217826,217.73145915634015],
+ [225.71183136984243,215.89791720832557],[222.50307807628465,259.4442342192683],[66.65209247851803,264.94481809718746],
+ [65.73529383280703,169.60135022454784],[191.79128867287298,170.5181002154928],[192.24964602929774,122.38799128370049]
+ ],
+ castle: [[98.73903788406547,1.8335314564834209],[95.53036852336916,122.84638726223528],[315.09697150866737,122.38799128370049],[310.05470485654905,3.6670629129668417]],
+ buildZones: [
+ [[80.86200985630047,187.47824782778497],[81.32040917915599,244.31762855499076],[200.50058204211234,249.8182124329099],[199.1254260399766,184.26955991029064]],
+ [[199.5838673292628,184.26955991029064],[344.891962266368,184.72795588882542],[344.43360490994326,203.06322848753504],[200.95902333139858,201.68808251805527]],
+ [[215.16894070918102,130.63886710057918],[211.04347270277373,177.3938300628917],[341.68329290567175,181.06089297585856],[339.391338257825,124.67990822718754],[214.7105833527563,123.76313725318028]],
+ [[76.73654184989319,505.59536275614914],[79.94525317702022,414.8357287704836],[181.2483980122116,411.16864487445446],[183.54035266005835,348.8287222354541],[341.68329290567175,343.78649236994517],[377.8957063176265,344.7032843270148],[382.47961561332,637.6093758262081],[218.3776100698773,645.4018976306766],[216.54409671131677,606.4393725405833],[344.43360490994326,600.9387886626643],[347.6422742706396,457.006857845822],[177.5813712950905,449.2143780074781],[172.99746199939696,503.30342482959975]],
+ [[172.5391046429722,646.7770436001563],[176.66457264937952,568.852077352219],[305.9292368501417,565.1849934561899],[307.76275020870224,489.55196513480195],[213.79378470704526,484.50977723541763],[211.50183005919848,534.4734281152246],[46.94150912576177,536.7653240756492],[46.02475244648151,579.8532451080573],[79.48685385416472,581.228391077537],[79.48685385416472,618.8156862659014],[116.15770855540569,618.3573322534912],[114.32415323041444,643.5683137165374]],
+ [[42.816041119354466,530.3479902067852],[46.02475244648151,377.7067875945295],[110.65708454686262,376.3316416250497],[112.03224054899839,354.7876601257834],[146.86949795881736,353.41251415630364],[145.4943419566816,310.32463509002025],[228.46214337411396,308.0326971634709],[227.54534472840297,282.82171570042465],[47.85826580504204,277.3211318225055]],
+ [[39.60732979222743,524.847406328866],[2.9365170574171793,504.22021678666937],[7.061985063824485,406.58485295360487],[45.566353123626,380.45707953348904]],
+ [[153.74527796949621,125.13828322266005],[150.5366086087999,152.64120261225565],[46.02475244648151,148.9741606823511],[38.232173790091665,283.73846569136964],[2.01976037813691,274.11244390501116],[4.770072382408447,129.72211710963415]],
+ [[349.9342289184863,158.60018246870956],[387.0634409761521,161.35047440766914],[387.0634409761521,331.8685746231619],[347.18391691421476,329.11828268420237]]
+ ]
+};
+const path=mapData.path.map(([x,y])=>({x,y}));
+const castlePolygon=mapData.castle.map(([x,y])=>({x,y}));
+const buildPolygons=mapData.buildZones.map(poly=>poly.map(([x,y])=>({x,y})));
+function pointInPolygon(x,y,poly){
+ let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const a=poly[i],b=poly[j];
+  if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))inside=!inside;
  }
- result.push({...points[points.length-1]});
- return result;
+ return inside;
 }
-const path=buildSmoothPath(controlPoints,12);
+function inBuildZone(x,y){return buildPolygons.some(poly=>pointInPolygon(x,y,poly))}
+function inCastle(x,y){return pointInPolygon(x,y,castlePolygon)}
 const types={archer:{name:'Okçu',cost:50,range:132,rate:.72,damage:17,color:'#e9bd62',emoji:'🏹'},cannon:{name:'Topçu',cost:80,range:112,rate:1.55,damage:39,color:'#e58c68',emoji:'💣'},frost:{name:'Buz',cost:65,range:118,rate:1.05,damage:8,color:'#76d9ed',emoji:'❄️'}};
 let towers=[],enemies=[],shots=[],particles=[],gold=120,lives=15,wave=0,selected='archer',selectedTower=null,running=false,paused=false,spawnLeft=0,spawnClock=0,spawnGap=.9,gameOver=false,last=0,toastTimer=0;
 const $=id=>document.getElementById(id);
@@ -117,8 +129,8 @@ function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function pointOnPath(x,y){for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy))),px=a.x+t*dx,py=a.y+t*dy;if(Math.hypot(x-px,y-py)<39)return true}return false}
 function startWave(){if(gameOver){reset();return}if(running){toast('Dalga zaten sürüyor');return}wave++;running=true;spawnLeft=7+wave*2;spawnClock=.25;spawnGap=Math.max(.42,.92-wave*.025);$('waveBtn').textContent='DALGA '+wave+' SÜRÜYOR';say(''+wave+'. dalga geliyor! Savunma hattını koru.');ui()}
 function reset(){towers=[];enemies=[];shots=[];particles=[];gold=120;lives=15;wave=0;running=false;paused=false;gameOver=false;selectedTower=null;$('towerInfo').classList.remove('show');$('waveBtn').textContent='⚔ DALGAYI BAŞLAT';$('pauseBtn').textContent='Ⅱ DURAKLAT';say('Savunmanı kur. Düşmanların üsse ulaşmasına izin verme!');ui()}
-function addEnemy(){const hp=48+wave*15,fast=wave>=3&&Math.random()<.25;enemies.push({x:path[0].x,y:path[0].y,seg:0,progress:0,hp:fast?hp*.72:hp,max:fast?hp*.72:hp,speed:fast?74:52+wave*1.7,slow:0,dead:false,fast})}
-function buildAt(x,y){if(!selected)return;if(pointOnPath(x,y)){toast('Yolun üzerine kule kurulamaz');return}if(towers.some(t=>dist(t,{x,y})<39)){toast('Burada başka bir kule var');return}const type=types[selected];if(gold<type.cost){toast('Yeterli altının yok');return}gold-=type.cost;const t={x,y,type:selected,level:1,cool:.2,buildElapsed:0,buildFrame:0,building:selected==='archer'};towers.push(t);selectedTower=t;showTower(t);ui();toast(type.name+' kulesi kuruldu')}
+function addEnemy(){const hp=48+wave*15,fast=wave>=3&&Math.random()<.25;enemies.push({x:path[0].x,y:path[0].y,seg:0,progress:0,hp:fast?hp*.72:hp,max:fast?hp*.72:hp,speed:fast?74:52+wave*1.7,slow:0,dead:false,fast,attacking:false,attackClock:1})}
+function buildAt(x,y){if(!selected)return;if(!inBuildZone(x,y)){toast('Yalnızca işaretli inşa bölgelerine kule kurabilirsin');return}if(pointOnPath(x,y)){toast('Yolun üzerine kule kurulamaz');return}if(towers.some(t=>dist(t,{x,y})<39)){toast('Burada başka bir kule var');return}const type=types[selected];if(gold<type.cost){toast('Yeterli altının yok');return}gold-=type.cost;const t={x,y,type:selected,level:1,cool:.2,buildElapsed:0,buildFrame:0,building:selected==='archer'};towers.push(t);selectedTower=t;showTower(t);ui();toast(type.name+' kulesi kuruldu')}
 function showTower(t){selectedTower=t;$('towerInfo').classList.add('show');const d=types[t.type];$('towerText').textContent=d.name+' · Seviye '+t.level;$('upgradeBtn').textContent='GÜÇLENDİR · '+(35+t.level*25)+' 🪙'}
 function upgrade(){const t=selectedTower;if(!t)return;const cost=35+t.level*25;if(gold<cost){toast('Yeterli altın yok');return}gold-=cost;t.level++;showTower(t);ui();toast('Kule güçlendirildi!')}
 $('upgradeBtn').addEventListener('click',upgrade);
@@ -129,7 +141,7 @@ $('pauseBtn').addEventListener('click',()=>{if(gameOver)return;paused=!paused;$(
 function burst(x,y,color,n=7){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=25+Math.random()*80;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45,max:.45,color})}}
 function update(dt){if(paused||gameOver)return;
  if(running&&spawnLeft>0){spawnClock-=dt;if(spawnClock<=0){addEnemy();spawnLeft--;spawnClock=spawnGap}}
- for(const e of enemies){if(e.hp<=0)continue;if(e.slow>0)e.slow-=dt;let speed=e.speed*(e.slow>0?.52:1),move=speed*dt;while(move>0&&e.seg<path.length-1){const target=path[e.seg+1],dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);if(d<=move){e.x=target.x;e.y=target.y;move-=d;e.seg++}else{e.x+=dx/d*move;e.y+=dy/d*move;move=0}}if(e.seg>=path.length-1){e.hp=0;lives--;burst(e.x,e.y,'#f06f68',10);ui();if(lives<=0){gameOver=true;running=false;say('Üssün düştü! Yeniden başlamak için butona dokun.');$('waveBtn').textContent='↻ YENİDEN BAŞLA'}}}
+ for(const e of enemies){if(e.hp<=0)continue;if(e.slow>0)e.slow-=dt;if(!e.attacking){let speed=e.speed*(e.slow>0?.52:1),move=speed*dt;while(move>0&&e.seg<path.length-1){const target=path[e.seg+1],dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);if(d<=move){e.x=target.x;e.y=target.y;move-=d;e.seg++}else{e.x+=dx/d*move;e.y+=dy/d*move;move=0}if(inCastle(e.x,e.y)){e.attacking=true;break}}if(e.seg>=path.length-1||inCastle(e.x,e.y))e.attacking=true}if(e.attacking){e.attackClock-=dt;if(e.attackClock<=0){e.attackClock=1;lives--;burst(e.x,e.y,'#f06f68',5);ui();if(lives<=0){gameOver=true;running=false;say('Üssün düştü! Yeniden başlamak için butona dokun.');$('waveBtn').textContent='↻ YENİDEN BAŞLA'}}}}
  for(const t of towers){if(t.building){t.buildElapsed+=dt;t.buildFrame=Math.min(5,Math.floor(t.buildElapsed/(2/6)));if(t.buildElapsed>=2){t.buildElapsed=2;t.buildFrame=5;t.building=false}}const d=types[t.type];t.cool-=dt;if(t.cool>0)continue;let target=null,best=-1;for(const e of enemies){if(e.hp<=0)continue;const dd=dist(t,e);if(dd<d.range&&e.seg*1000+(650-e.y)>best){best=e.seg*1000+(650-e.y);target=e}}if(target){t.cool=d.rate;shots.push({x:t.x,y:t.y,target,damage:d.damage*(1+(t.level-1)*.42),type:t.type,speed:t.type==='cannon'?245:330})}}
  for(let i=shots.length-1;i>=0;i--){const s=shots[i],e=s.target;if(e.hp<=0){shots.splice(i,1);continue}const dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy),step=s.speed*dt;if(d<=step){e.hp-=s.damage;if(s.type==='frost')e.slow=1.5;if(e.hp<=0){gold+=10+Math.floor(wave/2);burst(e.x,e.y,s.type==='frost'?'#8deaff':'#ffd27a',8);ui()}else burst(e.x,e.y,types[s.type].color,2);shots.splice(i,1)}else{s.x+=dx/d*step;s.y+=dy/d*step}}
  enemies=enemies.filter(e=>e.hp>0);
